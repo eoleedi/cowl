@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/eoleedi/cowl/compare/v0.1.0...v0.1.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **menu:** apply monitor hiding when selected while paused ([7b6f61b](https://github.com/eoleedi/cowl/commit/7b6f61bc68fae3f0f104e6a93c4b87a8f5239708))
+* **updates:** configure signed Sparkle release feed ([becc9b0](https://github.com/eoleedi/cowl/commit/becc9b0fbde01a9f034db853acafa87aa167cbc1))
+
 ## 0.1.0 — 2026-11-29
 
 First release under the Cowl name (previously hide-monitor-audio).

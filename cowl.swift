@@ -452,7 +452,7 @@ private func runCLI() throws -> Int32 {
     while index < arguments.count {
         let argument = arguments[index]
         switch argument {
-        case "--version": print("cowl 0.1.0"); return 0 // x-release-please-version
+        case "--version": print("cowl 0.1.1"); return 0 // x-release-please-version
         case "--help":
             print("""
             Cowl — Hide unwanted monitor audio outputs from your Mac's audio menu

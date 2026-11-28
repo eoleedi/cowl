@@ -13,35 +13,27 @@
   <a href="https://buymeacoffee.com/eoleedi"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?logo=buymeacoffee&logoColor=000" alt="Buy Me a Coffee"></a>
 </p>
 
-Cowl hides unwanted monitor audio outputs from your Mac’s audio menu. Choose the monitors to hide once; Cowl watches for reconnections.
-Built-in speakers, USB audio devices, and Bluetooth audio are not targeted.
+Cowl hides unwanted monitor audio outputs from your Mac's audio menu. Choose which monitors to hide, and Cowl reapplies your settings when they reconnect.
+It leaves built-in speakers, USB audio devices, and Bluetooth audio alone.
 
-**Apple Silicon · macOS 13 Ventura or later · [MIT](LICENSE)**
-
-> **Experimental.** Cowl uses private macOS APIs and temporary EDID overrides. Your screen may briefly flicker. Some monitors, docks, adapters, and macOS versions are unsupported; audio-output removal is not guaranteed and it does not change monitor firmware.
+> Cowl is experimental. It uses private macOS APIs and temporary EDID overrides, which may briefly make your screen flicker. Some monitors, docks, adapters, and macOS versions are unsupported, so Cowl may not remove the audio output. It does not change monitor firmware.
 
 ## Installation
 
 ### Menu-bar app
 
-With [Homebrew](https://brew.sh):
-
-The initial v0.1.0 app is experimental, ad-hoc signed, and **not notarized**.
-The cask automatically removes quarantine from `Cowl.app`, bypassing the usual
-quarantine-triggered Gatekeeper check for that app. It does not provide Developer ID
-verification. Direct downloads may be blocked by Gatekeeper; building locally is
-also supported.
+To install with Homebrew:
 
 ```sh
 brew install --cask eoleedi/tap/cowl
 open -a Cowl
 ```
 
-Or download from [Releases](https://github.com/eoleedi/cowl/releases)
+Or download the app from [Releases](https://github.com/eoleedi/cowl/releases).
 
 ### Command-line service
 
-Prefer a background service without the menu-bar app?
+To run Cowl as a background service without the menu-bar app:
 
 ```sh
 brew install --formula eoleedi/tap/cowl
@@ -56,21 +48,21 @@ See `cowl --help` for all CLI options.
 
 ## How it works
 
-Cowl requests a temporary override of a selected monitor’s EDID—the capabilities it advertises to macOS—with audio capabilities removed. The watcher reapplies the override after reconnection and requests factory EDID behavior when stopped gracefully. It does **not** mute an output, reroute audio, or install a virtual audio driver.
+Cowl requests a temporary override of a selected monitor's EDID, the capabilities it advertises to macOS, with audio capabilities removed. The watcher reapplies the override when the monitor reconnects. When stopped gracefully, it requests factory EDID behavior. Cowl does not mute an output, reroute audio, or install a virtual audio driver.
 
 - Monitors with the same exact EDID name share a setting.
-- **Use the app or the service, not both.** Stop the service before enabling the
+- Run only one watcher: the app or the service. Stop the service before enabling the
   app. Quit the app and disable Launch at Login before switching to the service.
 - Do not run another EDID override tool at the same time.
 - Restoration requests factory behavior, not a previous override from another tool.
 
 ## Troubleshooting
 
-**Audio output still visible?** Verify that you selected the correct monitor, then try reconnecting it. Some display paths do not expose the required APIs. If the private APIs are restricted by macOS, signing alone may not resolve it.
+If the audio output is still visible, check that you selected the correct monitor, then try reconnecting it. Some display paths do not expose the required APIs. If macOS restricts the private APIs, signing alone may not resolve the problem.
 
-**Screen looks wrong or audio does not return?** Pause or quit Cowl (or stop the service), then disconnect and reconnect the monitor.
+If the screen looks wrong or audio does not return, pause or quit Cowl (or stop the service), then disconnect and reconnect the monitor.
 
-**Another watcher is running?** Use either Cowl’s app or its Homebrew service.
+If another watcher is running, use either Cowl's app or its Homebrew service.
 For an older installation, also stop `hide-monitor-audio` before enabling Cowl.
 
 | Data                       | Location                                                     |
@@ -117,7 +109,7 @@ bash cowl.sh --check
 bash cowl.sh --watch
 ```
 
-Press **Ctrl-C** to stop the foreground watcher. Local builds use ad-hoc signing and are not notarized. Built-in updates are disabled until an HTTPS Sparkle feed and an EdDSA public key are configured. Homebrew updates remain available with `brew upgrade`.
+Press Ctrl-C to stop the foreground watcher.
 
 ## Development
 

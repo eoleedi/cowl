@@ -1,0 +1,6 @@
+/config.json
+/dist/
+.DS_Store
+__pycache__/
+.vscode/
+.ruby-lsp/

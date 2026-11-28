@@ -1,0 +1,8 @@
+{
+  "scan_interval_seconds": 3,
+  "default_hide_new_monitors": true,
+  "ignored_monitors": [],
+  "displays": [
+    { "name": "Your Monitor Name", "hide_audio": true }
+  ]
+}

@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell scripts and app metadata
+        run: |
+          bash -n cowl.sh scripts/build-app.sh scripts/build-source.sh
+          plutil -lint app/Info.plist
+      - name: Run hardware-safe regression tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Build source archive
+        run: bash scripts/build-source.sh
+      - name: Build Apple Silicon app
+        if: runner.arch == 'ARM64'
+        run: bash scripts/build-app.sh

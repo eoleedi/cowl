@@ -1,15 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Configure the Sparkle update feed and public verification key. Future releases
-  sign update archives and feeds automatically, and verify archive signatures
-  before publishing. The original v0.1.0 app requires a one-time manual or
-  Homebrew upgrade to gain in-app updates.
-- Selecting Hide for a monitor in the menu bar now starts a paused watcher after
-  the safety confirmation, instead of only saving the selection. Cancel keeps
-  hiding paused; deselecting the last hidden monitor stops the watcher.
-
 ## 0.1.0 — 2026-11-29
 
 First release under the Cowl name (previously hide-monitor-audio).

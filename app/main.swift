@@ -442,8 +442,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var updated = config
         updated["displays"] = entries
         guard saveConfig(updated) else { return }
+        let selectedToHide = entries.first(where: { $0["name"] as? String == name }).map(Self.hideAudio(in:)) ?? false
         if hiddenDisplays.isEmpty { stopWatcher(); enabled = false }
         else if enabled { startWatcher() }
+        else if selectedToHide {
+            // A direct menu selection means apply now, not just save a rule.
+            // Use the same safety confirmation as Start Hiding Audio.
+            toggleEnabled(nil)
+            return
+        }
         UserDefaults.standard.set(enabled, forKey: "hidingEnabled")
         rebuildMenu()
     }
@@ -451,17 +458,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleEnabled(_ sender: Any?) {
         enabled.toggle()
         if enabled {
-            let alert = appAlert()
-            alert.messageText = "Hide audio for the selected monitors?"
-            alert.informativeText = "Temporary EDID overrides may briefly flicker your screen. All monitors with a selected name are targeted. Stop any Homebrew watcher or other EDID override tool first. Quit this app to request restoration; reconnect the monitor if needed."
-            alert.addButton(withTitle: "Enable Hiding")
-            alert.addButton(withTitle: "Cancel")
-            NSApp.activate(ignoringOtherApps: true)
-            if alert.runModal() != .alertFirstButtonReturn { enabled = false }
+            if !confirmEnablingHiding() { enabled = false }
             else { startWatcher() }
         } else { stopWatcher() }
         UserDefaults.standard.set(enabled, forKey: "hidingEnabled")
         rebuildMenu()
+    }
+
+    func confirmEnablingHiding() -> Bool {
+        let alert = appAlert()
+        alert.messageText = "Hide audio for the selected monitors?"
+        alert.informativeText = "Temporary EDID overrides may briefly flicker your screen. All monitors with a selected name are targeted. Stop any Homebrew watcher or other EDID override tool first. Quit this app to request restoration; reconnect the monitor if needed."
+        alert.addButton(withTitle: "Enable Hiding")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     @objc func explainConflict(_ sender: Any?) {

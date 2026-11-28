@@ -6,6 +6,8 @@ import ServiceManagement
 final class RemovalFixture: AppDelegate {
     var stops = 0
     var starts = 0
+    var confirmations = 0
+    var allowEnabling = true
     var errors: [String] = []
     override func loadPreferences() {
         config = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: configPath))) as! [String: Any]
@@ -14,6 +16,7 @@ final class RemovalFixture: AppDelegate {
     override func rebuildMenu() {}
     override func stopWatcher() { stops += 1 }
     override func startWatcher() { starts += 1 }
+    override func confirmEnablingHiding() -> Bool { confirmations += 1; return allowEnabling }
     override func showError(_ message: String) { errors.append(message) }
 }
 
@@ -82,6 +85,24 @@ struct ConnectedRemovalTests {
         app.presentMonitorConfiguration()
         requireRemoval(app.monitorSettings!.draft.monitors[name] == true, "Explicit re-add must survive reopening.")
         app.monitorSettings!.cancel(nil)
+        let menuItem = NSMenuItem()
+        menuItem.representedObject = name
+        // It is currently selected but paused: turn off, then explicitly on.
+        app.toggleMonitor(menuItem)
+        requireRemoval(!app.enabled && app.starts == 0 && app.confirmations == 0,
+                       "Deselecting a monitor must not resume paused hiding.")
+        app.toggleMonitor(menuItem)
+        requireRemoval(app.enabled && app.starts == 1 && app.confirmations == 1,
+                       "Selecting Hide in the menu must confirm and start a paused watcher.")
+        requireRemoval(UserDefaults.standard.bool(forKey: "hidingEnabled"), "Enabled state must persist.")
+        app.toggleMonitor(menuItem)
+        requireRemoval(!app.enabled && app.hiddenDisplays.isEmpty && app.starts == 1,
+                       "Deselecting the last monitor must stop hiding.")
+        app.allowEnabling = false
+        app.toggleMonitor(menuItem)
+        requireRemoval(!app.enabled && app.starts == 1 && app.confirmations == 2,
+                       "Canceling the safety confirmation must leave the watcher paused.")
+        requireRemoval(!UserDefaults.standard.bool(forKey: "hidingEnabled"), "Cancel must persist paused state.")
         print("Connected monitor removal tests passed.")
     }
 }

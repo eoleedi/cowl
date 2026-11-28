@@ -12,5 +12,5 @@ for component in \
   "$version/Autoupdate" \
   "$version/Updater.app" \
   "$framework"; do
-  codesign --force "${options[@]}" --preserve-metadata=entitlements --sign "$identity" "$component"
+  codesign --force ${options[@]+"${options[@]}"} --preserve-metadata=entitlements --sign "$identity" "$component"
 done

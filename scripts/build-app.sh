@@ -42,8 +42,8 @@ identity="${APP_SIGN_IDENTITY:--}"
 sign_options=()
 if [[ "$identity" != - ]]; then sign_options+=(--options runtime --timestamp); fi
 bash "$root/scripts/sign-sparkle.sh" "$app/Contents/Frameworks/Sparkle.framework"
-codesign --force "${sign_options[@]}" --sign "$identity" "$app/Contents/Helpers/cowl"
-codesign --force "${sign_options[@]}" --sign "$identity" "$app"
+codesign --force ${sign_options[@]+"${sign_options[@]}"} --sign "$identity" "$app/Contents/Helpers/cowl"
+codesign --force ${sign_options[@]+"${sign_options[@]}"} --sign "$identity" "$app"
 codesign --verify --deep --strict "$app"
 archive="$build_dir/Cowl-$version.zip"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$archive"

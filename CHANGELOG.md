@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0 (2026-11-28)
+
+
+### Features
+
+* introduce Cowl 0.1.0 for hiding monitor audio outputs ([2c8beee](https://github.com/eoleedi/cowl/commit/2c8beeec9f3720ac6c67b83a02c8a9c380df001e))
+
+
+### Bug Fixes
+
+* **build:** copy bundle assets portably across macOS runners ([6ef0bc0](https://github.com/eoleedi/cowl/commit/6ef0bc068bbde53f6c607a96af67030044e5e621))
+* **build:** support empty signing options in system Bash ([c3b1610](https://github.com/eoleedi/cowl/commit/c3b1610f13a142737a79dcfbcd2fef43c15503aa))
+
 ## 0.1.0 — 2026-11-29
 
 First release under the Cowl name (previously hide-monitor-audio).

@@ -19,12 +19,12 @@ FEED = "https://updates.test/cowl/appcast.xml"
 
 
 class UpdateConfigurationTests(unittest.TestCase):
-    def test_disabled_by_default(self):
+    def test_published_configuration_and_safe_unconfigured_mode(self):
         self.assertFalse(MODULE.validate("", ""))
         with open(ROOT / "app/Info.plist", "rb") as stream:
             info = plistlib.load(stream)
-        self.assertEqual(info["SUFeedURL"], "")
-        self.assertEqual(info["SUPublicEDKey"], "")
+        self.assertEqual(info["SUFeedURL"], "https://github.com/eoleedi/cowl/releases/latest/download/appcast.xml")
+        self.assertTrue(MODULE.validate(info["SUFeedURL"], info["SUPublicEDKey"]))
         self.assertTrue(info["SUVerifyUpdateBeforeExtraction"])
         self.assertNotIn("SUEnableAutomaticChecks", info)  # native permission flow
         self.assertFalse(info["SUAutomaticallyUpdate"])
@@ -47,7 +47,9 @@ class UpdateConfigurationTests(unittest.TestCase):
         env["COWL_REQUIRE_UPDATES"] = "1"
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "Info.plist"
-            command = [sys.executable, str(SCRIPT), str(ROOT / "app/Info.plist"), str(output)]
+            source = Path(directory) / "Unconfigured.plist"
+            source.write_bytes(plistlib.dumps({"SUFeedURL": "", "SUPublicEDKey": ""}))
+            command = [sys.executable, str(SCRIPT), str(source), str(output)]
             result = subprocess.run(command, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("release blocked", result.stderr)

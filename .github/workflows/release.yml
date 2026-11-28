@@ -71,10 +71,19 @@ jobs:
       - name: Run hardware-safe regression tests
         run: python3 -m unittest discover -s tests -v
       - name: Build app and source archives
+        env:
+          COWL_REQUIRE_UPDATES: '1'
         run: |
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" app/Info.plist
           bash scripts/build-app.sh
           bash scripts/build-source.sh
+      - name: Sign update and generate appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          test -n "$SPARKLE_PRIVATE_KEY" || { echo 'Missing Sparkle signing secret'; exit 1; }
+          sparkle="$(bash scripts/fetch-sparkle.sh)"
+          python3 scripts/generate-appcast.py "dist/Cowl-$RELEASE_VERSION.zip" dist/appcast.xml --sparkle "$sparkle"
       - name: Generate checksums
         working-directory: dist
         run: shasum -a 256 "Cowl-$RELEASE_VERSION.zip" "cowl-$RELEASE_VERSION.tar.gz" > SHA256SUMS
@@ -86,6 +95,7 @@ jobs:
             dist/Cowl-${{ env.RELEASE_VERSION }}.zip
             dist/cowl-${{ env.RELEASE_VERSION }}.tar.gz
             dist/SHA256SUMS
+            dist/appcast.xml
           if-no-files-found: error
       - name: Publish GitHub release assets
         run: |
@@ -96,4 +106,5 @@ jobs:
           gh release upload "$RELEASE_TAG" \
             "dist/Cowl-$RELEASE_VERSION.zip" \
             "dist/cowl-$RELEASE_VERSION.tar.gz" \
-            dist/SHA256SUMS --clobber
+            dist/SHA256SUMS \
+            dist/appcast.xml --clobber

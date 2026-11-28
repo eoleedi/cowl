@@ -42,3 +42,30 @@ unless needed and reviewed.
 Keep changes focused, add regression tests where possible, and update user-facing
 documentation when behavior changes. Do not broaden the targeted device classes
 or change restoration behavior without explaining the safety implications.
+
+## Update feed maintenance
+
+The release workflow publishes `appcast.xml` alongside the final ZIP. The stable
+feed URL and public verification key live in `app/Info.plist`. Keep that key
+unchanged: installed apps trust it. The matching private key is stored in the
+maintainer's macOS Keychain under account `com.eoleedi.cowl.sparkle` and in the
+repository's `SPARKLE_PRIVATE_KEY` Actions secret, never in Git.
+
+`scripts/generate-appcast.py` signs the completed archive using the pinned Sparkle
+tools. It independently verifies the signature using CryptoKit and the embedded
+public key, then writes the download URL, archive size, app version, and build
+number into the feed. Missing or mismatched keys fail the release. Publish only
+after the signed archive is uploaded, and never modify that archive afterward.
+
+For a local check, run `bash scripts/build-app.sh`, then:
+
+```sh
+sparkle="$(bash scripts/fetch-sparkle.sh)"
+version="$(cat version.txt)"
+python3 scripts/generate-appcast.py "dist/Cowl-$version.zip" dist/appcast.xml --sparkle "$sparkle"
+```
+
+This uses the Keychain when the secret environment variable is absent. Signing
+keys must be backed up securely; losing the key prevents existing installations
+from trusting future updates. This signature does not provide Developer ID
+identity or notarization. Releases remain ad-hoc signed until those are set up.

@@ -111,6 +111,18 @@ bash cowl.sh --watch
 
 Press Ctrl-C to stop the foreground watcher.
 
+## App updates
+
+New builds include a Sparkle update feed at
+[appcast.xml](https://github.com/eoleedi/cowl/releases/latest/download/appcast.xml).
+Release automation signs each update archive with a separate Ed25519 key and
+verifies it against the public key embedded in the app before publishing.
+This does not replace Apple Developer ID signing or notarization.
+
+The original v0.1.0 app has no feed configured. Once the next release is published,
+install it through Homebrew or download it once to enable in-app update checks.
+The feed starts empty until that release; v0.1.0 archives are unchanged.
+
 ## Development
 
 ```sh

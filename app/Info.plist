@@ -14,8 +14,8 @@
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
   <!-- Intentionally unconfigured. Release builders must provide BOTH values. -->
-  <key>SUFeedURL</key><string></string>
-  <key>SUPublicEDKey</key><string></string>
+  <key>SUFeedURL</key><string>https://github.com/eoleedi/cowl/releases/latest/download/appcast.xml</string>
+  <key>SUPublicEDKey</key><string>fk9thl/MhNTMwlZLOGtyqmAbooDgOXbDcDCWHnvDZ5o=</string>
   <!-- Require EdDSA verification before extraction, even for Developer ID apps. -->
   <key>SUVerifyUpdateBeforeExtraction</key><true/>
   <key>SUSendProfileInfo</key><false/>

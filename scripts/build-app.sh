@@ -25,7 +25,7 @@ xcrun swiftc -target arm64-apple-macosx13.0 -parse-as-library \
   "$root/app/main.swift" -o "$app/Contents/MacOS/Cowl"
 # Assets are a resource directory, not a list of filenames to keep in sync.
 if [[ -d "$root/app/Assets" ]]; then
-  ditto --norsrc --noextattr "$root/app/Assets" "$app/Contents/Resources/"
+  cp -R "$root/app/Assets/." "$app/Contents/Resources/"
 fi
 # Documentation is useful in local builds, but not needed to run the app.
 for document in README.md config.example.json; do

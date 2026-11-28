@@ -59,7 +59,8 @@ else:
             result = build()
             self.assertEqual(result.returncode, 0, result.stderr)
             resources = root / "dist/Cowl.app/Contents/Resources"
-            self.assertTrue((resources / "old.svg").exists())
+            self.assertTrue((resources / "old.svg").exists(),
+                            f"{result.stdout}\n{result.stderr}\nBundle: {list((root / 'dist').rglob('*'))}")
             self.assertTrue((resources / "LICENSE").exists())
             self.assertTrue((resources / "Sparkle-LICENSE.txt").exists())
             (assets / "old.svg").rename(assets / "renamed asset.svg")

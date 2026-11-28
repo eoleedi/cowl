@@ -23,7 +23,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
 
   build:
@@ -88,7 +88,7 @@ jobs:
         working-directory: dist
         run: shasum -a 256 "Cowl-$RELEASE_VERSION.zip" "cowl-$RELEASE_VERSION.tar.gz" > SHA256SUMS
       - name: Upload workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Cowl-${{ env.RELEASE_VERSION }}
           path: |
@@ -108,3 +108,30 @@ jobs:
             "dist/cowl-$RELEASE_VERSION.tar.gz" \
             dist/SHA256SUMS \
             dist/appcast.xml --clobber
+
+  homebrew:
+    needs: [release-please, build]
+    # Also run for manually pushed tags, where release-please is skipped.
+    if: always() && !cancelled() && needs.build.result == 'success'
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - name: Check tap credentials
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          test -n "$HOMEBREW_TAP_TOKEN" || {
+            echo 'Set HOMEBREW_TAP_TOKEN with Contents and Pull requests write access to eoleedi/homebrew-tap.'
+            exit 1
+          }
+      - name: Open Homebrew formula update PR
+        uses: dawidd6/action-homebrew-bump-formula@v11
+        with:
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          tap: eoleedi/tap
+          formula: cowl
+          tag: ${{ needs.release-please.outputs.tag_name || github.ref_name }}
+          no_fork: 'true'
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com

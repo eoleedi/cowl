@@ -69,3 +69,18 @@ This uses the Keychain when the secret environment variable is absent. Signing
 keys must be backed up securely; losing the key prevents existing installations
 from trusting future updates. This signature does not provide Developer ID
 identity or notarization. Releases remain ad-hoc signed until those are set up.
+
+## Homebrew formula updates
+
+After release assets are published, `dawidd6/action-homebrew-bump-formula@v11`
+opens a PR updating `Formula/cowl.rb` in `eoleedi/homebrew-tap`. It downloads the
+released source archive to compute its checksum; it does not merge the PR.
+
+Set the `HOMEBREW_TAP_TOKEN` repository Actions secret in `eoleedi/cowl` to a
+fine-grained token scoped to `eoleedi/homebrew-tap`, with **Contents: read and
+write** and **Pull requests: read and write**. The default `GITHUB_TOKEN` cannot
+write to that separate repository. Missing credentials fail the Homebrew job
+without undoing the published release.
+
+This action only updates the formula. Update the cask's version and ZIP checksum
+separately when publishing an app release.
